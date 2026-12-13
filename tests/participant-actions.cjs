@@ -24,10 +24,14 @@ async function login(page, base, user, password) {
         if (wp.data.select('core/edit-post').isFeatureActive('welcomeGuide')) wp.data.dispatch('core/edit-post').toggleFeature('welcomeGuide');
     });
 
-    const rows = page.locator('#vw_event_registrations_v2 tbody tr');
+    const list = page.locator('#vw_event_registrations_v2');
+    await list.waitFor();
+    const collapsed = list.locator('.handlediv[aria-expanded="false"]');
+    if (await collapsed.isVisible()) await collapsed.click();
+    const rows = list.locator('tbody tr');
     const firstRow = rows.filter({ hasText: 'two@example.org' });
     const nextRow = rows.filter({ hasText: 'trusted@example.org' });
-    const status = row => row.locator('td').nth(3).innerText();
+    const status = async row => (await row.locator('td').nth(3).innerText()).trim();
     const waitlist = row => row.getByRole('button', { name: 'Teilnehmer auf Warteliste setzen', exact: true });
     const cancel = row => row.getByRole('button', { name: 'Teilnehmer hat abgesagt', exact: true });
 
