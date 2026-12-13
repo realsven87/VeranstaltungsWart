@@ -25,9 +25,19 @@ async function login(page, base, user, password) {
     });
 
     const list = page.locator('#vw_event_registrations_v2');
-    await list.waitFor();
-    const collapsed = list.locator('.handlediv[aria-expanded="false"]');
-    if (await collapsed.isVisible()) await collapsed.click();
+    async function openParticipantList() {
+        await page.waitForFunction(() =>
+            document.querySelector('.edit-post-meta-boxes-main__presenter button[aria-expanded]') ||
+            document.querySelector('#vw_event_registrations_v2')?.getClientRects().length
+        );
+        const collapsedPane = page.locator('.edit-post-meta-boxes-main__presenter button[aria-expanded="false"]');
+        if (await collapsedPane.isVisible()) await collapsedPane.click();
+        await list.waitFor();
+        const collapsedList = list.locator('.handlediv[aria-expanded="false"]');
+        if (await collapsedList.isVisible()) await collapsedList.click();
+    }
+
+    await openParticipantList();
     const rows = list.locator('tbody tr');
     const firstRow = rows.filter({ hasText: 'two@example.org' });
     const nextRow = rows.filter({ hasText: 'trusted@example.org' });
@@ -44,12 +54,13 @@ async function login(page, base, user, password) {
     assert.equal((await author.request.post(endpoint, { form: update })).status(), 403);
 
     await Promise.all([page.waitForURL('**/*status_updated=1*'), waitlist(firstRow).click()]);
+    await openParticipantList();
     assert.equal(await status(firstRow), 'Warteliste');
     assert.equal(await status(nextRow), 'Bestätigt');
     assert.equal(await waitlist(firstRow).count(), 0);
-    const saved = page.waitForResponse(response => response.url() === endpoint && response.request().method() === 'POST');
-    await cancel(nextRow).click();
-    assert.equal((await saved).status(), 302);
+    await Promise.all([page.waitForNavigation(), cancel(nextRow).click()]);
+    assert.equal(new URL(page.url()).searchParams.get('status_updated'), '1');
+    await openParticipantList();
     await nextRow.locator('td').nth(3).getByText('Storniert', { exact: true }).waitFor();
     assert.equal(await status(nextRow), 'Storniert');
     assert.equal(await status(firstRow), 'Bestätigt');
