@@ -1,6 +1,21 @@
 (function () {
     'use strict';
     function init() {
+        document.querySelectorAll('.vw-group-capacity').forEach(notice => {
+            const form = notice.closest('form');
+            const guests = form.elements.guests;
+            const button = form.querySelector('.vw-submit');
+            const signupLabel = button.textContent;
+            const places = Number(notice.dataset.places);
+            function syncCapacity() {
+                const groupTooLarge = Number(guests.value) + 1 > places;
+                notice.classList.toggle('vw-notice', groupTooLarge);
+                notice.textContent = groupTooLarge ? notice.dataset.message : '';
+                button.textContent = groupTooLarge ? notice.dataset.waitlistLabel : signupLabel;
+            }
+            guests.addEventListener('change', syncCapacity);
+            syncCapacity();
+        });
         document.querySelectorAll('.vw-questions').forEach(container => {
             const form = container.closest('form');
             const guests = form.querySelector('[name="guests"]');

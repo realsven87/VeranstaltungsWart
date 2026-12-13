@@ -2,8 +2,8 @@
 Contributors: realsven87
 Tags: events, event management, bookings, registration
 Requires at least: 6.5
-Tested up to: 7.1
-Stable tag: 3.4.0
+Tested up to: 7.2
+Stable tag: 3.4.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -107,6 +107,10 @@ Back up before upgrading. The retention period (90 days from event end by defaul
 WordPress.org preparation: WordPress 6.5 minimum, translation support, metadata and documentation updates. Back up before updating; do not uninstall.
 
 == Changelog ==
+
+= 3.4.1 =
+* Highlight sold-out events in the registration form and show when the selected group needs the waiting list.
+* Move a participant's registration to the waiting list or record their cancellation from the participant list.
 
 = 3.4.0 =
 * Add administrator retention settings (1–3650 days, default 90), clear rules and cleanup status.

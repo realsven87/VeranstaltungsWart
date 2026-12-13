@@ -168,16 +168,22 @@ class EventPostType
     }
 
     /**
-     * Handler: Status-Update einer Anmeldung (Bestätigen / Ablehnen)
+     * Handler: Status-Update einer Anmeldung.
      */
     public function handle_status_update()
     {
-        $reg_id = isset($_GET['id']) ? absint($_GET['id']) : 0;
-        check_admin_referer('vw_reg_action_' . $reg_id);
+        $is_post = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+        $input = $is_post ? $_POST : $_GET;
+        $reg_id = isset($input['id']) && is_string($input['id']) ? absint($input['id']) : 0;
+        $status = isset($input['new_status']) && is_string($input['new_status']) ? wp_unslash($input['new_status']) : '';
+        $allowed = $is_post ? ['warteliste', 'storniert'] : ['bestätigt', 'abgelehnt'];
+        if (!in_array($status, $allowed, true)) wp_die(esc_html__('Ungültige Anmeldung oder Status.', 'veranstaltungswart'), '', ['response' => 400]);
         $repo = new EventRepository();
         $reg = $repo->get_registration($reg_id);
-        if (!$reg || !\VW\Core\Capabilities::can_manage_event($reg->event_post_id)) wp_die(esc_html__('Keine Berechtigung.', 'veranstaltungswart'));
-        $result = $repo->change_status($reg_id, sanitize_text_field(wp_unslash($_GET['new_status'] ?? '')));
+        if (!$reg || !\VW\Core\Capabilities::can_manage_event($reg->event_post_id)) wp_die(esc_html__('Keine Berechtigung.', 'veranstaltungswart'), '', ['response' => 403]);
+        $nonce_action = $is_post ? 'vw_participant_' . $reg->event_post_id . '_' . $status : 'vw_reg_action_' . $reg_id;
+        check_admin_referer($nonce_action, $is_post ? 'vw_' . $status . '_nonce' : '_wpnonce');
+        $result = $repo->change_status($reg_id, $status);
         if (is_wp_error($result)) wp_die(esc_html($result->get_error_message()));
         $this->redirect_back($reg->event_post_id, 'status_updated');
     }

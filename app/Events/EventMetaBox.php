@@ -119,6 +119,18 @@ class EventMetaBox {
         $repo = new EventRepository();
         $registrations = $repo->get_registrations_for_event($post->ID);
         $stats = $repo->get_registration_stats($post->ID);
+        if ($registrations) {
+            // The participant table is inside the editor's form.
+            add_action('admin_footer', function() use ($post) {
+                foreach (['warteliste', 'storniert'] as $status) {
+                    echo '<form id="vw-participant-' . esc_attr($status) . '" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+                    echo '<input type="hidden" name="action" value="vw_update_reg_status">';
+                    echo '<input type="hidden" name="new_status" value="' . esc_attr($status) . '">';
+                    wp_nonce_field('vw_participant_' . $post->ID . '_' . $status, 'vw_' . $status . '_nonce');
+                    echo '</form>';
+                }
+            });
+        }
         RegistrationQuestions::render_totals($post->ID);
 
         // Export-Button oben rechts platzieren
