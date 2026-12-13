@@ -4,7 +4,7 @@
 
 Use the inner `veranstaltungswart-3.4.0.zip` from the successful GitHub Actions run for the exact commit you intend to submit. Unpack the outer artifact ZIP once; do not upload the outer ZIP or a GitHub source-code archive. The [tested 3.4.0 baseline artifact](https://github.com/realsven87/VeranstaltungsWart/actions/runs/44814215592/artifacts/14669071216) predates this documentation update, so use the newly built artifact for submission. The release contains runtime PHP, CSS and JavaScript, the translation template, readme and GPL license. Development files, tests and the unused repository logo are excluded.
 
-The supported baseline is WordPress 6.5 / PHP 7.4. The second CI job tests the latest stable WordPress with PHP 8.3. The readme's `Tested up to` is 7.1.
+The supported baseline is WordPress 6.5 / PHP 7.4. The second CI job tests the latest stable WordPress with PHP 8.3. The readme's `Tested up to` is 7.2.
 
 ## Owner steps before submission
 
