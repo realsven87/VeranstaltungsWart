@@ -122,13 +122,15 @@ public function get_registrations_for_event($event_id, $orderby = 'registered_at
     }
 
     public function change_status($reg_id, $status) {
-        global $wpdb;
         $reg = $this->get_registration($reg_id);
-        if (!$reg || !in_array($status, ['bestätigt', 'abgelehnt', 'storniert'], true)) return new \WP_Error('invalid', __('Ungültige Anmeldung oder Status.', 'veranstaltungswart'));
+        if (!$reg || !in_array($status, ['bestätigt', 'abgelehnt', 'storniert', 'warteliste'], true)) return new \WP_Error('invalid', __('Ungültige Anmeldung oder Status.', 'veranstaltungswart'));
         return $this->with_event_lock($reg->event_post_id, function() use ($reg_id, $status) {
             $reg = $this->get_registration($reg_id);
             if (!$reg) return new \WP_Error('invalid', __('Anmeldung nicht gefunden.', 'veranstaltungswart'));
             if ($reg->status === $status) return false;
+            if ($status === 'warteliste' && !in_array($reg->status, ['bestätigt', 'eingegangen'], true)) {
+                return new \WP_Error('inactive', __('Nur aktive Anmeldungen können auf die Warteliste gesetzt werden.', 'veranstaltungswart'));
+            }
             if ($status === 'bestätigt') {
                 if (EventSettings::closed_reason($reg->event_post_id)) return new \WP_Error('closed', __('Die Veranstaltung ist nicht mehr zur Anmeldung geöffnet.', 'veranstaltungswart'));
                 if ($reg->status === 'storniert') return new \WP_Error('cancelled', __('Stornierte Anmeldung kann nicht bestätigt werden.', 'veranstaltungswart'));
@@ -138,22 +140,24 @@ public function get_registrations_for_event($event_id, $orderby = 'registered_at
                 if ($stats['max'] > 0 && $stats['current'] + $reg->seats_total > $stats['max']) return new \WP_Error('full', __('Nicht genügend freie Plätze.', 'veranstaltungswart'));
             }
             if ($this->update_registration_status($reg_id, $status) === false) return new \WP_Error('database', __('Speichern fehlgeschlagen.', 'veranstaltungswart'));
-            $slug = ['bestätigt' => 'anmeldebestaetigung', 'abgelehnt' => 'ablehnung-info', 'storniert' => 'storno-bestaetigung'];
+            $slug = ['bestätigt' => 'anmeldebestaetigung', 'abgelehnt' => 'ablehnung-info', 'storniert' => 'storno-bestaetigung', 'warteliste' => 'warteliste-info'];
             MailService::send_registration_mail($reg_id, $slug[$status]);
-            if ($status !== 'bestätigt') $this->process_waitlist_move_up($reg->event_post_id, (int) EventSettings::get($reg->event_post_id, 'vw_max_capacity'));
+            if (in_array($status, ['abgelehnt', 'storniert'], true) || ($status === 'warteliste' && $reg->status === 'bestätigt')) {
+                $this->process_waitlist_move_up($reg->event_post_id, (int) EventSettings::get($reg->event_post_id, 'vw_max_capacity'), $status === 'warteliste' ? $reg_id : 0);
+            }
             return true;
         });
     }
 
-    public function process_waitlist_move_up($event_id, $max_capacity) {
-        global $wpdb;
-        return $this->with_event_lock($event_id, function() use ($event_id, $max_capacity) {
+    public function process_waitlist_move_up($event_id, $max_capacity, $skip_reg_id = 0) {
+        return $this->with_event_lock($event_id, function() use ($event_id, $max_capacity, $skip_reg_id) {
             global $wpdb;
             if (EventSettings::closed_reason($event_id)) return;
             $stats = $this->get_registration_stats($event_id);
             $available = $max_capacity > 0 ? $max_capacity - $stats['current'] : PHP_INT_MAX;
             $entries = $wpdb->get_results($wpdb->prepare("SELECT r.*, p.trust_status FROM %i r LEFT JOIN %i p ON r.person_id = p.id WHERE r.event_post_id = %d AND r.status IN ('warteliste', 'eingegangen') ORDER BY r.registered_at ASC, r.id ASC", $this->table_regs, $this->table_persons, $event_id));
             foreach ($entries as $entry) {
+                if ((int) $entry->id === (int) $skip_reg_id) continue;
                 if ($entry->seats_total > $available) continue; // A group is never split.
                 if ($entry->trust_status === 'freigegeben') {
                     if ($this->update_registration_status($entry->id, 'bestätigt') !== false) {

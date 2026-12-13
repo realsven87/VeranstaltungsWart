@@ -653,12 +653,17 @@ msgstr ""
 msgid "Die Veranstaltung wird gerade bearbeitet. Bitte erneut versuchen."
 msgstr ""
 
-#: app/Events/EventRepository.php:127
+#: app/Events/EventPostType.php:180
+#: app/Events/EventRepository.php:126
 msgid "Ungültige Anmeldung oder Status."
 msgstr ""
 
 #: app/Events/EventRepository.php:130
 msgid "Anmeldung nicht gefunden."
+msgstr ""
+
+#: app/Events/EventRepository.php:132
+msgid "Nur aktive Anmeldungen können auf die Warteliste gesetzt werden."
 msgstr ""
 
 #: app/Events/EventRepository.php:133
@@ -921,6 +926,14 @@ msgstr ""
 
 #: app/Events/views/registration-list-table.php:162
 msgid "Eingegangen"
+msgstr ""
+
+#: app/Events/views/registration-list-table.php:181
+msgid "Teilnehmer auf Warteliste setzen"
+msgstr ""
+
+#: app/Events/views/registration-list-table.php:185
+msgid "Teilnehmer hat abgesagt"
 msgstr ""
 
 #: app/Events/views/registration-list-table.php:183

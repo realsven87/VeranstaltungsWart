@@ -28,8 +28,14 @@ $current_url = urlencode(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'] ?? '')))
     /* Styling für die Action-Buttons */
     .vw-actions-container {
         display: flex;
+        flex-wrap: wrap;
         gap: 5px;
         justify-content: flex-end;
+    }
+    .vw-actions-container .vw-participant-action {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
     /* WordPress Standard-Breakpoint für Mobile Admin-Ansichten */
@@ -170,6 +176,14 @@ $current_url = urlencode(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'] ?? '')))
 
                         <td style="text-align: right;">
                             <div class="vw-actions-container">
+                                <?php if (in_array($reg->status, ['bestätigt', 'eingegangen'], true)): ?>
+                                    <button type="submit" form="vw-participant-warteliste" name="id" value="<?php echo (int) $rid; ?>"
+                                        class="button button-small vw-participant-action"><?php esc_html_e('Teilnehmer auf Warteliste setzen', 'veranstaltungswart'); ?></button>
+                                <?php endif; ?>
+                                <?php if (in_array($reg->status, ['bestätigt', 'eingegangen', 'warteliste'], true)): ?>
+                                    <button type="submit" form="vw-participant-storniert" name="id" value="<?php echo (int) $rid; ?>"
+                                        class="button button-small vw-participant-action"><?php esc_html_e('Teilnehmer hat abgesagt', 'veranstaltungswart'); ?></button>
+                                <?php endif; ?>
                                 <?php if ($reg->status !== 'bestätigt' && $reg->status !== 'storniert'): ?>
                                     <a href="<?php echo esc_url(wp_nonce_url($base_url . '&new_status=bestätigt', 'vw_reg_action_' . $rid)); ?>"
                                         class="button button-small <?php echo $can_move_up ? 'button-primary' : ''; ?>" title="<?php esc_attr_e('Jetzt bestätigen', 'veranstaltungswart'); ?>">

@@ -38,6 +38,7 @@ vw_assert(is_wp_error(EventSettings::save($id, ['vw_max_capacity' => 1])), 'Capa
 vw_assert($repo->change_status($r1, 'storniert') === true, 'Cancellation succeeds');
 vw_assert($repo->get_registration($r2)->status === 'bestätigt', 'Trusted waitlist person moves up');
 vw_assert($repo->change_status($r1, 'storniert') === false, 'Repeated cancellation is idempotent');
+vw_assert(is_wp_error($repo->change_status($r1, 'warteliste')), 'Cancelled registrations cannot be put back on the waiting list');
 vw_assert($repo->get_registration($r3)->status === 'eingegangen', 'Untrusted person requires approval');
 vw_assert((int) $repo->active_registration($id, $person2) === (int) $r2, 'Duplicate lookup finds active registration');
 $author_id = wp_insert_user(['user_login' => 'testauthor', 'user_pass' => 'test', 'role' => 'author']);
@@ -140,3 +141,10 @@ vw_assert(EventSettings::save($group_event, [
 ]) === true, 'Group capacity fixture configured');
 $repo->create_registration(array_merge($base, ['event_post_id' => $group_event, 'person_id' => $person1, 'status' => 'bestätigt']));
 file_put_contents('/tmp/vw-capacity-fixture.json', wp_json_encode(['id' => $group_event]));
+
+$participant_event = wp_insert_post(['post_type' => 'vw_event', 'post_status' => 'publish', 'post_title' => 'Participant actions', 'post_author' => $admin->ID]);
+vw_assert(EventSettings::save($participant_event, ['vw_event_date' => $start, 'vw_max_capacity' => 1]) === true, 'Participant actions fixture configured');
+$first = $repo->create_registration(array_merge($base, ['event_post_id' => $participant_event, 'person_id' => $person2, 'status' => 'bestätigt']));
+$next = $repo->create_registration(array_merge($base, ['event_post_id' => $participant_event, 'person_id' => $http_trusted, 'status' => 'warteliste']));
+vw_assert($first && $next, 'Participant actions registrations created');
+file_put_contents('/tmp/vw-participant-actions.json', wp_json_encode(['event' => $participant_event, 'first' => $first]));
