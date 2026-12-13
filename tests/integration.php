@@ -128,3 +128,15 @@ $csv_method->setAccessible(true);
 $exporter = new VW\Events\EventExporter();
 vw_assert($csv_method->invoke($exporter, '=SUM(1,2)') === "'=SUM(1,2)", 'CSV formula cell is neutralized');
 vw_assert($csv_method->invoke($exporter, 'Normal Name') === 'Normal Name', 'CSV normal text is unchanged');
+
+// Two forms on the same page must handle group capacity independently.
+$group_event = wp_insert_post([
+    'post_type' => 'vw_event', 'post_status' => 'publish', 'post_title' => 'Group capacity test',
+    'post_content' => '<!-- wp:veranstaltungswart/registration {"button":"Gruppe anmelden"} /-->' . "\n\n"
+        . '[event_registration button="Platz anfragen" show_places="false"]',
+]);
+vw_assert(EventSettings::save($group_event, [
+    'vw_event_date' => $start, 'vw_max_capacity' => 3, 'vw_allow_guests' => '1', 'vw_max_guests' => 2,
+]) === true, 'Group capacity fixture configured');
+$repo->create_registration(array_merge($base, ['event_post_id' => $group_event, 'person_id' => $person1, 'status' => 'bestätigt']));
+file_put_contents('/tmp/vw-capacity-fixture.json', wp_json_encode(['id' => $group_event]));

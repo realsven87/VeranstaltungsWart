@@ -800,7 +800,7 @@ msgid "Gesamte Anmeldung"
 msgstr ""
 
 #: app/Events/RegistrationQuestions.php:94
-#: app/Registrations/views/form-view.php:36
+#: app/Registrations/views/form-view.php:41
 msgid "Du"
 msgstr ""
 
@@ -810,7 +810,7 @@ msgstr ""
 
 #. translators: %d: guest number, not a name.
 #: app/Events/RegistrationQuestions.php:96
-#: app/Registrations/views/form-view.php:33
+#: app/Registrations/views/form-view.php:38
 #, php-format
 msgid "Begleitperson %d"
 msgstr ""
@@ -1598,27 +1598,32 @@ msgid "Zusätzliche Begleitpersonen"
 msgstr ""
 
 #: app/Registrations/views/form-view.php:27
+msgid "Für deine Gruppe sind zu wenige Plätze frei. Du kannst euch gemeinsam auf die Warteliste setzen lassen."
+msgstr ""
+
+#: app/Registrations/views/form-view.php:32
 msgid " (optional)"
 msgstr ""
 
 #. translators: %d: guest number, not a name.
-#: app/Registrations/views/form-view.php:33
+#: app/Registrations/views/form-view.php:38
 msgid "Bitte mindestens eine Option auswählen."
 msgstr ""
 
-#: app/Registrations/views/form-view.php:45
+#: app/Registrations/views/form-view.php:50
 msgid "Bitte JavaScript aktivieren, um die Zusatzfragen für dich und deine Begleitpersonen auszufüllen."
 msgstr ""
 
-#: app/Registrations/views/form-view.php:47
+#: app/Registrations/views/form-view.php:52
 msgid "Ich stimme der Verarbeitung meiner Angaben zur Bearbeitung der Anmeldung zu. Informationen in der"
 msgstr ""
 
-#: app/Registrations/views/form-view.php:47
+#: app/Registrations/views/form-view.php:52
 msgid "Datenschutzerklärung"
 msgstr ""
 
-#: app/Registrations/views/form-view.php:48
+#: app/Registrations/views/form-view.php:28
+#: app/Registrations/views/form-view.php:53
 msgid "Auf Warteliste setzen"
 msgstr ""
 

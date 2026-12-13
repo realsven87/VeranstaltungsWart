@@ -13,12 +13,14 @@ class RegistrationShortcode {
         $reason = EventSettings::closed_reason($event_id);
         if ($reason) return '<div class="vw-notice" role="status">' . esc_html($reason) . '</div>';
         $stats = (new EventRepository())->get_registration_stats($event_id);
+        $places = max(0, $stats['max'] - $stats['current']);
         $allow_guests = EventSettings::get($event_id, 'vw_allow_guests') === '1';
         $allow_message = EventSettings::get($event_id, 'vw_allow_message') === '1';
         $max_guests = min(100, (int) EventSettings::get($event_id, 'vw_max_guests'));
         $required = EventSettings::get($event_id, 'vw_message_required') === '1';
         $questions = \VW\Events\RegistrationQuestions::get($event_id);
-        if (array_filter($questions, function($q) { return $q['active']; })) wp_enqueue_script('vw-registration');
+        $show_group_notice = $allow_guests && $places > 0 && $max_guests >= $places;
+        if ($show_group_notice || array_filter($questions, function($q) { return $q['active']; })) wp_enqueue_script('vw-registration');
         $uid = wp_unique_id('vw-form-');
         ob_start();
         include VW_PLUGIN_DIR . 'app/Registrations/views/form-view.php';

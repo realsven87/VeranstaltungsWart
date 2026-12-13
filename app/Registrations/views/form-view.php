@@ -3,9 +3,9 @@
     <?php $this->render_messages($event_id); ?>
     <?php if ($atts['heading']): ?><h3><?php echo esc_html($atts['heading']); ?></h3><?php endif; ?>
     <?php if ($stats['is_full']): ?>
-        <p><?php esc_html_e('Diese Veranstaltung ist ausgebucht. Du kannst dich auf die Warteliste setzen lassen.', 'veranstaltungswart'); ?></p>
+        <p class="vw-notice"><?php esc_html_e('Diese Veranstaltung ist ausgebucht. Du kannst dich auf die Warteliste setzen lassen.', 'veranstaltungswart'); ?></p>
     <?php elseif (filter_var($atts['show_places'], FILTER_VALIDATE_BOOLEAN) && $stats['max'] > 0): ?>
-        <p><?php $places = max(0, $stats['max'] - $stats['current']); /* translators: %d: available seats. */ echo esc_html(sprintf(_n('%d Platz verfügbar', '%d Plätze verfügbar', $places, 'veranstaltungswart'), $places)); ?></p>
+        <p><?php /* translators: %d: available seats. */ echo esc_html(sprintf(_n('%d Platz verfügbar', '%d Plätze verfügbar', $places, 'veranstaltungswart'), $places)); ?></p>
     <?php endif; ?>
     <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
         <input type="hidden" name="action" value="vw_submit_registration">
@@ -22,6 +22,11 @@
             <p><label for="<?php echo esc_attr($uid); ?>guests"><?php esc_html_e('Zusätzliche Begleitpersonen', 'veranstaltungswart'); ?></label><select id="<?php echo esc_attr($uid); ?>guests" name="guests">
                 <?php for ($i = 0; $i <= $max_guests; $i++): ?><option value="<?php echo (int) $i; ?>"><?php echo (int) $i; ?></option><?php endfor; ?>
             </select></p>
+            <?php if ($show_group_notice): ?>
+                <div class="vw-group-capacity" role="status" data-places="<?php echo (int) $places; ?>"
+                    data-message="<?php esc_attr_e('Für deine Gruppe sind zu wenige Plätze frei. Du kannst euch gemeinsam auf die Warteliste setzen lassen.', 'veranstaltungswart'); ?>"
+                    data-waitlist-label="<?php esc_attr_e('Auf Warteliste setzen', 'veranstaltungswart'); ?>"></div>
+            <?php endif; ?>
         <?php else: ?><input type="hidden" name="guests" value="0"><?php endif; ?>
         <?php if ($allow_message): ?>
             <p><label for="<?php echo esc_attr($uid); ?>message"><?php echo esc_html(\VW\Events\EventSettings::get($event_id, 'vw_message_label')); ?><?php echo $required ? ' *' : esc_html__(' (optional)', 'veranstaltungswart'); ?></label>
