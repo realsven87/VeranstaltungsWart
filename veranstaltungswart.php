@@ -10,7 +10,7 @@
  * Domain Path: /languages
  * Requires PHP: 7.4
  * Requires at least: 6.5
- * Tested up to: 7.1
+ * Tested up to: 7.2
  */
 
 // Sicherheitscheck: Verhindert direkten Aufruf der Datei
