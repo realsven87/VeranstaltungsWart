@@ -31,7 +31,7 @@ async function login(page, base, user, password) {
             document.querySelector('#vw_event_registrations_v2')?.getClientRects().length
         );
         const collapsedPane = page.locator('.edit-post-meta-boxes-main__presenter button[aria-expanded="false"]');
-        if (await collapsedPane.isVisible()) await collapsedPane.click();
+        if (await collapsedPane.isVisible()) await collapsedPane.press('Enter');
         await list.waitFor();
         const collapsedList = list.locator('.handlediv[aria-expanded="false"]');
         if (await collapsedList.isVisible()) await collapsedList.click();
