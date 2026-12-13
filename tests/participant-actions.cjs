@@ -48,7 +48,7 @@ async function login(page, base, user, password) {
     assert.equal(await status(firstRow), 'Bestätigt');
     assert.equal((await page.request.get(endpoint, { params: update })).status(), 400);
     assert.equal((await page.request.post(endpoint, { form: update })).status(), 403);
-    assert.equal(await waitlist(firstRow).evaluate(button => button.form.action), endpoint);
+    assert.equal(await waitlist(firstRow).evaluate(button => button.form.getAttribute('action')), endpoint);
     const author = await browser.newPage();
     await login(author, base, 'testauthor', 'test');
     assert.equal((await author.request.post(endpoint, { form: update })).status(), 403);
